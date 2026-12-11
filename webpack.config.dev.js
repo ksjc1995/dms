@@ -1,10 +1,29 @@
 const path = require("path");
 
-// plugin to create html file and inject bundle script into it
-const HtmlWebpackPlugin = require("html-webpack-plugin");
+const fs = require("fs");
 
-//plugin to clean dist folder
-const { CleanWebpackPlugin } = require("clean-webpack-plugin");
+const INDEX_HTML = path.resolve(__dirname, "client", "index.html");
+
+// Emits index.html into the output, so the build and the dev server both serve it
+class EmitIndexHtmlPlugin {
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap("EmitIndexHtmlPlugin", compilation => {
+      compilation.fileDependencies.add(INDEX_HTML);
+      compilation.hooks.processAssets.tap(
+        {
+          name: "EmitIndexHtmlPlugin",
+          stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL
+        },
+        () =>
+          compilation.emitAsset(
+            "index.html",
+            new sources.RawSource(fs.readFileSync(INDEX_HTML))
+          )
+      );
+    });
+  }
+}
 
 module.exports = env => {
   return {
@@ -23,17 +42,12 @@ module.exports = env => {
     /*
       Webpack Plugins
     */
-    plugins: [
-      new CleanWebpackPlugin(),
-      new HtmlWebpackPlugin({
-        title: "Document Management System",
-        template: "./client/index.html"
-      })
-    ],
+    plugins: [new EmitIndexHtmlPlugin()],
     output: {
       filename: "[name].bundle.js",
       path: path.resolve(__dirname, "dist"),
-      publicPath:'/'
+      publicPath:'/',
+      clean: true
     },
     module: {
       rules: [
@@ -48,11 +62,11 @@ module.exports = env => {
         },
         {
           test: /\.(png|svg|jpg|gif)$/,
-          use: ["file-loader"]
+          type: "asset/resource"
         },
         {
           test: /\.(woff|woff2|eot|ttf|otf)$/,
-          use: ["file-loader"]
+          type: "asset/resource"
         }
       ]
     },
@@ -61,7 +75,6 @@ module.exports = env => {
 
     // Serving dist with webpack dev server
     devServer: {
-      contentBase: "./dist",
       open: true,
       historyApiFallback: true,
     }
