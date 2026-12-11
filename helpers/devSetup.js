@@ -9,9 +9,7 @@ const compiler = webpack(webpackDevConfig);
 module.exports = function(app) {
   app.use(
     webpackDevMiddleware(compiler, {
-      publicPath: webpackDevConfig.output.publicPath,
-      hot: true, 
-      stats: { colors: true }
+      publicPath: webpackDevConfig.output.publicPath
     })
   );
 }

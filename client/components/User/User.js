@@ -3,7 +3,7 @@ import { Container } from "semantic-ui-react";
 import Upload from "../Upload/Upload";
 import Documents from "../Documents/Documents";
 import Error404 from "../Error/Error404";
-import { post } from "axios";
+import axios from "axios";
 import { Route, Switch, Redirect, withRouter } from "react-router-dom";
 class User extends React.Component {
   constructor(props) {
@@ -69,7 +69,7 @@ class User extends React.Component {
         "Content-type": "multipart/form-data"
       }
     };
-    return post(url, formData, config);
+    return axios.post(url, formData, config);
   };
 
   logoutClickHandler = (e) => {
